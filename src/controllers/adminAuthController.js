@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken";
-import bcrypt from "bcryptjs";
 
 /* ================= UTIL ================= */
 
@@ -23,29 +22,14 @@ export const adminLogin = async (req, res) => {
         .json({ message: "Email and password required" });
     }
 
-    // Compare email
-    if (email !== process.env.ADMIN_EMAIL) {
-      return res
-        .status(401)
-        .json({ message: "Invalid credentials" });
-    }
-
-    // Hash ENV password once (runtime safe)
-    const hashedEnvPassword = await bcrypt.hash(
-      process.env.ADMIN_PASSWORD,
-      10
-    );
-
-    // Compare password
-    const isMatch = await bcrypt.compare(
-      password,
-      hashedEnvPassword
-    );
-
-    if (!isMatch) {
-      return res
-        .status(401)
-        .json({ message: "Invalid credentials" });
+      // Validate admin credentials directly from environment variables
+    if (
+      !process.env.ADMIN_EMAIL ||
+      !process.env.ADMIN_PASSWORD ||
+      email !== process.env.ADMIN_EMAIL ||
+      password !== process.env.ADMIN_PASSWORD
+    ) {
+      return res.status(401).json({ message: "Invalid credentials" });
     }
 
     // Success

@@ -63,6 +63,14 @@ app.get("/", (req, res) => {
 /* ================= SERVER ================= */
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+});
+
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`❌ Port ${PORT} is already in use. Please stop the process using that port or set a different PORT.`);
+    process.exit(1);
+  }
+  throw err;
 });
