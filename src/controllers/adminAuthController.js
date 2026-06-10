@@ -2,9 +2,9 @@ import jwt from "jsonwebtoken";
 
 /* ================= UTIL ================= */
 
-const generateToken = () =>
+const generateToken = (id) =>
   jwt.sign(
-    { role: "admin" },
+    { id, role: "admin" },
     process.env.JWT_SECRET,
     { expiresIn: "7d" }
   );
@@ -22,7 +22,7 @@ export const adminLogin = async (req, res) => {
         .json({ message: "Email and password required" });
     }
 
-      // Validate admin credentials directly from environment variables
+    // Validate admin credentials directly from environment variables
     if (
       !process.env.ADMIN_EMAIL ||
       !process.env.ADMIN_PASSWORD ||
@@ -36,7 +36,7 @@ export const adminLogin = async (req, res) => {
     res.json({
       email: process.env.ADMIN_EMAIL,
       role: "admin",
-      token: generateToken(),
+      token: generateToken("admin"),
     });
   } catch (error) {
     res

@@ -2,8 +2,8 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
+const generateToken = (id, role = "user") => {
+  return jwt.sign({ id, role }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });
 };
@@ -30,7 +30,8 @@ export const registerUser = async (req, res) => {
       _id: user._id,
       name: user.name,
       email: user.email,
-      token: generateToken(user._id),
+      role: "user",
+      token: generateToken(user._id, "user"),
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -42,6 +43,19 @@ export const loginUser = async (req, res) => {
   const { email, password } = req.body;
 
   try {
+    if (
+      process.env.ADMIN_EMAIL &&
+      process.env.ADMIN_PASSWORD &&
+      email === process.env.ADMIN_EMAIL &&
+      password === process.env.ADMIN_PASSWORD
+    ) {
+      return res.json({
+        email: process.env.ADMIN_EMAIL,
+        role: "admin",
+        token: generateToken("admin", "admin"),
+      });
+    }
+
     const user = await User.findOne({ email });
     if (!user)
       return res.status(401).json({ message: "Invalid credentials" });
@@ -54,7 +68,8 @@ export const loginUser = async (req, res) => {
       _id: user._id,
       name: user.name,
       email: user.email,
-      token: generateToken(user._id),
+      role: "user",
+      token: generateToken(user._id, "user"),
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
